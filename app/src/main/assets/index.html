@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 근무 달력</title>
+<style>
+body{font-family:sans-serif;background:#fbf7fc;color:#51485b;margin:0;padding:18px}
+header{background:#f2e5f3;padding:20px;border-radius:20px}
+h2{text-align:center}
+button{border:0;border-radius:10px;padding:10px;background:#eadcf2}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:white;border:1px solid #eee1ef;border-radius:10px;min-height:65px;padding:5px}
+.day small{display:block;margin-top:8px;color:#9a719c}
+.panel{background:white;border-radius:16px;padding:14px;margin-top:18px}
+input,select{padding:9px;margin:5px 0;max-width:100%}
+</style>
+</head>
+<body>
+<header>
+<h2>나만의 근무 달력</h2>
+<div style="display:flex;justify-content:space-between">
+<button onclick="change(-1)">이전</button>
+<strong id="month"></strong>
+<button onclick="change(1)">다음</button>
+</div>
+</header>
+<div class="grid" id="calendar"></div>
+<div class="panel">
+<h3>근무 형태</h3>
+<input id="workName" placeholder="근무 형태 입력">
+<button onclick="addWork()">추가</button>
+<div id="works"></div>
+</div>
+<div class="panel">
+<h3 id="dateTitle">날짜를 선택하세요</h3>
+<select id="work"></select>
+<input id="memo" placeholder="메모 입력">
+<button onclick="save()">저장</button>
+</div>
+<script>
+let date=new Date(), selected="", data={};
+let works=["주간","야간","휴무"];
+function draw(){
+let y=date.getFullYear(),m=date.getMonth();
+document.getElementById("month").textContent=y+"년 "+(m+1)+"월";
+let first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+let html=["일","월","화","수","목","금","토"].map(x=>`<div style="text-align:center">${x}</div>`).join("");
+for(let i=0;i<first;i++)html+="<div></div>";
+for(let d=1;d<=last;d++){
+let k=y+"-"+(m+1)+"-"+d,v=data[k]||{};
+html+=`<div class="day" onclick="pick('${k}')">${d}<small>${v.work||""}</small><small>${v.memo||""}</small></div>`;
+}
+document.getElementById("calendar").innerHTML=html;
+document.getElementById("works").innerHTML=works.join(" · ");
+document.getElementById("work").innerHTML='<option value="">선택 안 함</option>'+works.map(w=>`<option>${w}</option>`).join("");
+}
+function change(n){date.setMonth(date.getMonth()+n);draw()}
+function pick(k){selected=k;document.getElementById("dateTitle").textContent=k;let v=data[k]||{};document.getElementById("work").value=v.work||"";document.getElementById("memo").value=v.memo||""}
+function save(){if(!selected)return;data[selected]={work:document.getElementById("work").value,memo:document.getElementById("memo").value};localStorage.setItem("calendar",JSON.stringify(data));draw()}
+function addWork(){let w=document.getElementById("workName").value.trim();if(w&&!works.includes(w)){works.push(w);document.getElementById("workName").value="";draw()}}
+let saved=localStorage.getItem("calendar");if(saved)data=JSON.parse(saved);
+draw();
+</script>
+</body>
+</html>
